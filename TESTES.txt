@@ -1,50 +1,124 @@
 
-> artifact-studio@0.1.0 test
-> node --test server/test.mjs
+> artifact-studio@0.2.0 test
+> node --test server/test.mjs server/upgrade.test.mjs
 
 TAP version 13
 # Subtest: edita arquivo real, recusa hash antigo e restaura backup
 ok 1 - edita arquivo real, recusa hash antigo e restaura backup
   ---
-  duration_ms: 6.828254
+  duration_ms: 7.277612
   type: 'test'
   ...
 # Subtest: estilo visual persiste e substitui regra própria
 ok 2 - estilo visual persiste e substitui regra própria
   ---
-  duration_ms: 3.662997
+  duration_ms: 2.952407
   type: 'test'
   ...
 # Subtest: canvas e comentários persistem, resolução e movimentação
 ok 3 - canvas e comentários persistem, resolução e movimentação
   ---
-  duration_ms: 2.541558
+  duration_ms: 2.787859
   type: 'test'
   ...
 # Subtest: bloqueia caminhos fora da raiz, ocultos e symlinks
 ok 4 - bloqueia caminhos fora da raiz, ocultos e symlinks
   ---
-  duration_ms: 1.661813
+  duration_ms: 1.422763
   type: 'test'
   ...
 # Subtest: API local autentica e altera arquivo do workspace
 ok 5 - API local autentica e altera arquivo do workspace
   ---
-  duration_ms: 121.452492
+  duration_ms: 118.251102
   type: 'test'
   ...
 # Subtest: MCP stdio negocia protocolo, lista ferramentas e lê projeto
 ok 6 - MCP stdio negocia protocolo, lista ferramentas e lê projeto
   ---
-  duration_ms: 52.449124
+  duration_ms: 66.586765
   type: 'test'
   ...
-1..6
-# tests 6
+# Subtest: Next monorepo detecta frontend e rotas estáticas sem executar scripts
+ok 7 - Next monorepo detecta frontend e rotas estáticas sem executar scripts
+  ---
+  duration_ms: 6.072747
+  type: 'test'
+  ...
+# Subtest: HTML estático e cache com atualização explícita
+ok 8 - HTML estático e cache com atualização explícita
+  ---
+  duration_ms: 1.575473
+  type: 'test'
+  ...
+# Subtest: importação persistente, idempotente e sem alterar código
+ok 9 - importação persistente, idempotente e sem alterar código
+  ---
+  duration_ms: 2.385974
+  type: 'test'
+  ...
+# Subtest: URL externa somente explícita e HTTPS, não substitui preview local
+ok 10 - URL externa somente explícita e HTTPS, não substitui preview local
+  ---
+  duration_ms: 1.335101
+  type: 'test'
+  ...
+# Subtest: reutiliza servidor por workspace e isola projetos
+ok 11 - reutiliza servidor por workspace e isola projetos
+  ---
+  duration_ms: 224.829291
+  type: 'test'
+  ...
+# Subtest: hook ignora projeto não-web e não escreve metadados
+ok 12 - hook ignora projeto não-web e não escreve metadados
+  ---
+  duration_ms: 46.667351
+  type: 'test'
+  ...
+# Subtest: HTML único sem index é descoberto e servido em origem separada
+ok 13 - HTML único sem index é descoberto e servido em origem separada
+  ---
+  duration_ms: 82.035478
+  type: 'test'
+  ...
+# Subtest: hook inicia novo projeto web sem depender do agente
+ok 14 - hook inicia novo projeto web sem depender do agente
+  ---
+  duration_ms: 102.37927
+  type: 'test'
+  ...
+# Subtest: explorador hierárquico: pastas primeiro, filtros e ancestrais
+ok 15 - explorador hierárquico: pastas primeiro, filtros e ancestrais
+  ---
+  duration_ms: 8.194212
+  type: 'test'
+  ...
+# Subtest: descoberta SPA convencional sem executar projeto nem inventar rotas dinâmicas
+ok 16 - descoberta SPA convencional sem executar projeto nem inventar rotas dinâmicas
+  ---
+  duration_ms: 2.226624
+  type: 'test'
+  ...
+# Subtest: sincronização automática reutiliza frontend conhecido e serve módulo do explorador
+ok 17 - sincronização automática reutiliza frontend conhecido e serve módulo do explorador
+  ---
+  duration_ms: 76.471473
+  type: 'test'
+  ...
+# Subtest: launcher padrão prepara servidor sem abrir navegador externo
+ok 18 - launcher padrão prepara servidor sem abrir navegador externo
+  ---
+  duration_ms: 209.262819
+  type: 'test'
+  ...
+1..18
+# tests 18
 # suites 0
-# pass 6
+# pass 18
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 246.99392
+# duration_ms 823.880296
+
+Verificação adicional no Windows: 17 passaram, 1 ignorado (teste do launcher específico de Linux), 0 falharam. A criação de symlink exigiu permissão indisponível neste ambiente; o teste registrou essa limitação e verificou as demais proteções de caminho.

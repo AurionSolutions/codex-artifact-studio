@@ -1,59 +1,43 @@
-# Artifact Studio para Codex — v0.1.0
+# Artifact Studio para Codex — v0.2.0
 
-Editor visual local inspirado no fluxo de canvas das referências: telas lado a lado, páginas por módulo, reprodução da aplicação real e revisão associada a elementos do projeto. É uma implementação inicial utilizável, não uma extensão oficial da interface do Codex.
+Canvas local de projetos web, inspirado no fluxo de navegação das referências do Claude Design: páginas, telas reais, revisão e editor de arquivos. O projeto real (ou worktree) é a fonte de verdade. O Studio não usa APIs de IA para suas operações locais.
 
-## Requisitos
+## Instalação ou atualização
 
-- Node.js 20 ou superior (testado com 22).
-- Codex local no ChatGPT desktop ou CLI atualizado; navegador moderno.
-- Para previews do seu projeto, um servidor de desenvolvimento local em execução.
-- Não há dependências npm nem chave de API. A execução não publica dados na internet.
+Requisitos: Node.js 20+, Codex desktop atualizado e execução local. Nenhuma dependência npm obrigatória.
 
-## 1. Instalação no Codex
+1. No Codex, abra Plugins → Adicionar marketplace, e use `https://github.com/AurionSolutions/codex-artifact-studio`. Deixe os caminhos esparsos vazios. Após publicar esta versão no repositório, atualize o marketplace e o plugin.
+2. Alternativamente, na raiz deste pacote: `codex plugin marketplace add .`. Instale Artifact Studio no marketplace.
+3. Autorize os hooks do plugin apenas se desejar inicialização local automática. Eles detectam projetos web e preparam o servidor; não executam npm, não alteram o código e não abrem Chrome/Edge automaticamente. Se estiver usando a versão anterior, encerre o servidor antigo antes de abrir esta versão.
 
-Extraia o ZIP em uma pasta permanente, por exemplo `C:\dev\codex-artifact-studio`. Não extraia sobre o repositório que você está editando.
+### Uso preferencial no navegador interno do Codex
 
-Abra um terminal nessa pasta e execute:
+Na conversa do projeto, peça: **Abra o Artifact Studio deste projeto no navegador integrado do Codex. Reutilize a aba e o servidor existentes.** Se necessário, mencione `@Browser`. O agente deve chamar `open_studio` uma única vez, com a pasta absoluta da sessão e, se já conhecida, a URL do frontend. Não precisa pesquisar logs nem mapear manualmente as rotas. A URL privada contém um token após `#`; não publique nem compartilhe esse endereço.
 
-```sh
-codex plugin marketplace add .
-```
+A interface do Studio continua sendo servida localmente em `127.0.0.1`; o navegador integrado do Codex pode renderizá-la como uma aba junto à conversa, quando o host disponibilizar Browser e permitir acesso local. Se não oferecer essa ferramenta, o agente fornece a URL privada para abertura manual. Não há API pública confirmada para criar uma categoria própria na barra lateral do Codex ou para forçar abertura automática de abas por hook. Não há integração MCP Apps visual nativa nesta versão. A navegação interna ainda precisa ser testada no Codex do usuário.
 
-Reinicie o ChatGPT desktop. Abra Plugins, selecione a fonte **Artifact Studio Local** e instale **artifact-studio**. Abra o seu projeto local no Codex e selecione o plugin. A pasta raiz contém `.agents/plugins/marketplace.json`, e a pasta `plugins/artifact-studio` contém o manifesto portátil, MCP stdio e skill. O Codex pode copiar o plugin para seu cache; mantenha a pasta extraída para atualizações.
-
-Se a sua versão não oferecer marketplaces locais, o fallback é registrar o MCP diretamente no Codex:
+Abertura manual, sem agente (a partir do pacote):
 
 ```sh
-codex mcp add artifact-studio -- node "C:/dev/codex-artifact-studio/plugins/artifact-studio/server/mcp.mjs"
+node plugins/artifact-studio/server/launcher.mjs --project /caminho/para/projeto
 ```
 
-Troque o caminho pelo caminho absoluto no seu computador (macOS/Linux: `/.../plugins/artifact-studio/server/mcp.mjs`). Reinicie a sessão. O fallback registra as ferramentas MCP, não a skill ou o marketplace.
+O comando imprime a URL e reutiliza a instância existente. Para abertura no navegador padrão do sistema, use explicitamente `--external-browser`. O hook também aceita a variável `ARTIFACT_STUDIO_EXTERNAL_BROWSER=1` para optar por abertura externa automática (não recomendada para quem usa o navegador interno). Se o sandbox bloquear processos de fundo, rode o comando no terminal local. Para fechar, encerre o processo correspondente pelo gerenciador de tarefas; o PID consta no arquivo `.codex-artifacts/runtime-v020.json`. Não remova metadados de um Studio em execução.
 
-## 2. Abrir o projeto da conversa
+## Interface e uso
 
-Na conversa do Codex que já está trabalhando no projeto, peça:
+- **Canvas**: seletor de páginas no topo, controles compactos, pan/zoom, telas arrastáveis, reprodução e atualização manual. Iframes existentes são preservados durante zoom e sincronização; prévias fora da área visível carregam sob demanda. Consultas periódicas são reduzidas quando a aba está oculta. A quantidade de aplicações efetivamente abertas ainda afeta CPU/memória.
+- **Arquivos**: explorador hierárquico com pesquisa, pastas expansíveis, abas de código, números de linha e Ctrl/Cmd+S. O editor de texto não é o motor Monaco/VS Code e não inclui IntelliSense, terminal ou edição multi-cursor.
+- **Rotas**: descoberta local limitada de Next, SvelteKit, Nuxt, HTML e padrões convencionais de SPA; rotas dinâmicas ou geradas em runtime podem precisar de cadastro manual. Para frameworks com servidor dev, informe a URL local correta no menu de importação uma vez. O Studio não adivinha portas nem inicia scripts sem autorização. HTML estático pode ser servido automaticamente em uma origem separada. Novas rotas são adicionadas periodicamente quando uma origem conhecida está salva. Remoções manuais podem reaparecer se ainda forem detectadas.
+- **Site online**: adicione explicitamente uma URL HTTPS pública. É somente visualização e fica isolada do editor/bridge. Sites que impedem iframe podem precisar ser abertos diretamente em outra aba. Não edita o código remoto sem o repositório local correspondente.
+- **Review**: adicione comentários ligados a uma tela e, se disponível, ao elemento selecionado. O Codex lê comentários pelo MCP, ou use Copiar pedido para enviar na conversa. Não envia mensagens automaticamente ao chat.
+- **Histórico**: backups e verificação de hash antes de editar/restaurar arquivos reais. O histórico cobre mudanças feitas pelo Studio, não edições externas. Use Git para histórico completo.
 
-> Use Artifact Studio. Identifique a pasta real deste projeto (incluindo a worktree), abra o canvas, detecte o servidor de desenvolvimento e adicione as principais rotas como telas reais. Não crie uma cópia do projeto. Antes de iniciar comandos ou alterar arquivos, peça minha autorização quando necessária.
+## Segurança e limites
 
-O Codex deve passar o diretório absoluto ao MCP. Abra a URL privada retornada por `open_studio`. Se o sandbox bloquear o processo em segundo plano, execute diretamente no seu terminal (PowerShell, bash ou equivalente):
+O token autentica a API em loopback; não exponha o Studio à rede. Os dados locais ficam em `.codex-artifacts/`; inclua essa pasta no `.gitignore` de cada projeto. O editor restringe caminhos, links simbólicos, extensões e tamanho de arquivo. Não é um isolamento multiusuário ou detector completo de segredos. O MCP usa as permissões do processo e o diretório explicitamente escolhido. O plugin não lê o histórico da conversa e não controla a janela nativa. A abertura automática do servidor exige hook autorizado e só se aplica a projetos web detectáveis; a abertura da aba interna depende do Codex. O plugin não modifica CSP de produção nem instala dependências do projeto. Mantenha Git e backups independentes.
 
-```sh
-node "C:/dev/codex-artifact-studio/plugins/artifact-studio/server/studio.mjs" --project "C:/dev/meu-projeto" --port 4174
-```
-
-Abra a URL completa impressa, incluindo o fragmento depois de `#` (token de acesso). Não compartilhe esse link. Mantenha o terminal aberto; Ctrl+C encerra o servidor manual. Se abriu via MCP, encerre o PID informado pelo MCP usando o gerenciador de tarefas ou terminal. O servidor escuta apenas `127.0.0.1`.
-
-Em outro terminal, execute o comando de desenvolvimento próprio do projeto, por exemplo `npm run dev`, se ele existir. O Studio não adivinha nem instala dependências do projeto. Adicione telas com URLs reais (`http://localhost:5173/painel`, por exemplo). O preview usa iframes e precisa aceitar incorporação; algumas políticas de autenticação, cookies e CSP podem impedir isso. Nesses casos use Reproduzir para abrir a URL diretamente.
-
-## 3. Operação
-
-- **+ Página**: agrupe telas em módulos; **+ Tela**: registre URL, nome e tamanho do viewport. Arraste o cabeçalho para mover, use zoom, reprodução e tela cheia.
-- **Review**: selecione a tela e escreva um comentário. O Codex consegue consultar os comentários persistidos no mesmo projeto. Clique em Copiar pedido para o Codex e cole na conversa ativa, ou peça diretamente "resolva os comentários pendentes do Artifact Studio". Não existe envio automático para o chat nativo.
-- **Código**: escolha um arquivo na lista, edite e salve. O Studio escreve no arquivo real com backup e hash de concorrência. Se o Codex alterou o arquivo após a leitura, reabra e reconcilie; não sobrescreva o trabalho do outro.
-- **Histórico**: restaure alterações feitas pelo Studio quando o conteúdo atual ainda corresponde à revisão. Alterações feitas fora do Studio não são registradas no histórico; use Git para isso.
-- **Previews**: frameworks com HMR atualizam normalmente; para projetos estáticos ou sem HMR use o botão de recarregar previews. Os arquivos abertos no editor são consultados a cada 1,8 s; novas entradas na lista de arquivos exigem o botão de atualizar.
-
-## 4. Inspeção e edição visual opt-in
+## Inspeção e edição visual opt-in
 
 O Studio não injeta código em aplicações arbitrárias. Para selecionar elementos na tela e alterar texto ou CSS, integre uma pequena ponte apenas no ambiente de desenvolvimento:
 
@@ -79,7 +63,7 @@ Em JSX os atributos `data-*` são iguais; indique, por exemplo, `src/pages/Dashb
 
 Propriedades visuais disponíveis: color, background-color, font-size, font-weight, padding, margin, gap, border-radius, width, height, text-align, display, justify-content, align-items. O editor valida os caracteres e a lista de propriedades, não toda a semântica CSS. Não inclui drag-and-drop de componentes internos ou edição estrutural de JSX.
 
-## 5. Teste imediato sem Codex
+## Teste imediato sem Codex
 
 No diretório extraído, abra dois terminais:
 
@@ -102,28 +86,8 @@ cd plugins/artifact-studio
 npm test
 ```
 
-## 6. Arquitetura e limites
+## Validação desta versão
 
-```text
-Codex (conversa e projeto ativos)
-     | MCP stdio + skill
-     v
-core.mjs ────────────── Arquivos do projeto real
-     ^                       ^
-     | API local             | servidor dev / HMR
-Studio no navegador ─── iframes das rotas reais
-     |
-     └─ .codex-artifacts/state.json + backups no projeto
-```
+Consulte `TESTES.txt` para o resultado dos testes Node. Os testes cobrem persistência, proteção de arquivos, HTTP autenticado, MCP, descoberta, preview estático, reutilização de instância, hook, árvore de arquivos e sincronização de rotas. O código do cliente passa por verificação de sintaxe. Teste visual de ponta a ponta no Chromium e instalação/Browser no Codex desktop não foram validados neste ambiente. Não foram medidos ganhos de RAM, CPU ou tempo de abertura.
 
-A fonte de verdade é o diretório explicitamente selecionado, nunca uma cópia de design. O Codex e o Studio devem usar a mesma worktree. O MCP não recebe histórico da conversa, nem controla a janela nativa do Codex. A interface é uma janela local independente, não um painel nativo acoplado. Não há sincronização de sessão entre computadores, colaboração online, publicação ou exportadores de Docs/Slides/Sheets nesta versão.
-
-O estado e os backups ficam em `.codex-artifacts/` no projeto. Adicione esse diretório ao `.gitignore` do projeto (o pacote inclui um exemplo). O servidor limita o editor a extensões de texto selecionadas, arquivos existentes de até 1 MB, caminhos sem links simbólicos e sem diretórios ocultos; isso não é uma detecção infalível de segredos. Use apenas projetos e servidores locais confiáveis. O token protege a API HTTP local, mas não substitui permissões do sistema operacional. O MCP recebe caminhos absolutos escolhidos pelo usuário e opera com as permissões do processo. Não é adequado para expor em rede ou usar em multiusuário. O bloqueio e hash reduzem conflitos, mas não oferecem transações atômicas com editores externos; mantenha Git e backups independentes. Não existe recuperação automática de lock após encerramento abrupto (veja mensagem de erro).
-
-A integração com o aplicativo Codex desktop precisa ser validada na sua instalação; o ambiente de desenvolvimento não tinha o aplicativo Codex instalado. A implementação MCP usa JSON-RPC stdio, sem SDK externo, e foi testada com chamadas diretas ao processo.
-
-Referências: https://developers.openai.com/plugins/build/plugins ; https://developers.openai.com/plugins/deploy/desktop-only ; https://developers.openai.com/plugins/build/chatgpt-ui
-
-### Resultado dos testes desta entrega
-
-6 testes Node.js passaram: gravação e restauração, edição CSS, persistência do canvas, bloqueio de caminhos inválidos, API HTTP autenticada e MCP stdio. A tentativa de teste visual automatizado em Chromium foi bloqueada por política do ambiente (`ERR_BLOCKED_BY_ADMINISTRATOR` ao abrir localhost); a interação visual não foi validada de ponta a ponta. A instalação no Codex desktop também não foi testada.
+Documentação oficial: https://developers.openai.com/plugins/build/plugins ; https://developers.openai.com/plugins/build/chatgpt-ui ; https://developers.openai.com/plugins/build/extensions ; https://developers.openai.com/training/walkthroughs/using-your-computer-and-browser
