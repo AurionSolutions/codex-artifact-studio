@@ -1,0 +1,50 @@
+
+> artifact-studio@0.1.0 test
+> node --test server/test.mjs
+
+TAP version 13
+# Subtest: edita arquivo real, recusa hash antigo e restaura backup
+ok 1 - edita arquivo real, recusa hash antigo e restaura backup
+  ---
+  duration_ms: 6.828254
+  type: 'test'
+  ...
+# Subtest: estilo visual persiste e substitui regra própria
+ok 2 - estilo visual persiste e substitui regra própria
+  ---
+  duration_ms: 3.662997
+  type: 'test'
+  ...
+# Subtest: canvas e comentários persistem, resolução e movimentação
+ok 3 - canvas e comentários persistem, resolução e movimentação
+  ---
+  duration_ms: 2.541558
+  type: 'test'
+  ...
+# Subtest: bloqueia caminhos fora da raiz, ocultos e symlinks
+ok 4 - bloqueia caminhos fora da raiz, ocultos e symlinks
+  ---
+  duration_ms: 1.661813
+  type: 'test'
+  ...
+# Subtest: API local autentica e altera arquivo do workspace
+ok 5 - API local autentica e altera arquivo do workspace
+  ---
+  duration_ms: 121.452492
+  type: 'test'
+  ...
+# Subtest: MCP stdio negocia protocolo, lista ferramentas e lê projeto
+ok 6 - MCP stdio negocia protocolo, lista ferramentas e lê projeto
+  ---
+  duration_ms: 52.449124
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 246.99392

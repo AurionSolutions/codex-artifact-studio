@@ -1,0 +1,17 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import * as c from './core.mjs';
+const args=process.argv.slice(2), arg=k=>args[args.indexOf(k)+1];
+const root=c.workspace(args.includes('--project')?path.resolve(arg('--project')):process.cwd());
+const port=args.includes('--port')?Number(arg('--port')):0;
+const pub=fileURLToPath(new URL('../public/',import.meta.url));
+const token=randomBytes(32).toString('hex');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+function json(res,code,data){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
+const server=http.createServer(async(req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src http://localhost:* http://127.0.0.1:* https://localhost:* https://127.0.0.1:*; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+try{const origin=`http://127.0.0.1:${server.address().port}`;if(req.headers.host!==`127.0.0.1:${server.address().port}`)return json(res,403,{error:'Host inválido'});const u=new URL(req.url,origin);if(u.pathname.startsWith('/api/')){const t=Buffer.from(req.headers['x-studio-token']||'');if(t.length!==token.length||!timingSafeEqual(t,Buffer.from(token)))return json(res,401,{error:'Abra a URL completa fornecida pelo terminal.'});if(req.headers.origin&&req.headers.origin!==origin)return json(res,403,{error:'Origem inválida'});if(req.method==='GET'){if(u.pathname==='/api/state')return json(res,200,{root,...c.state(root)});if(u.pathname==='/api/files')return json(res,200,c.listFiles(root));if(u.pathname==='/api/file')return json(res,200,c.readFile(root,u.searchParams.get('path')));if(u.pathname==='/api/bridge')return json(res,200,{code:fs.readFileSync(path.join(pub,'bridge.js'),'utf8')});}if(req.method==='POST'){let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>2*1024*1024)throw Error('Pedido muito grande');}const a=JSON.parse(raw);if(u.pathname==='/api/action'){if(a.type==='frame'&&new URL(c.previewUrl(a.url)).origin===origin)throw Error('Use uma porta diferente para o preview.');return json(res,200,c.action(root,a));}if(u.pathname==='/api/write')return json(res,200,c.writeFile(root,a.path,a.content,a.hash));if(u.pathname==='/api/replace')return json(res,200,c.replaceText(root,a.path,a.oldText,a.newText,a.hash));if(u.pathname==='/api/style')return json(res,200,c.setStyle(root,a.path,a.id,a.property,a.value,a.hash));if(u.pathname==='/api/restore')return json(res,200,c.restore(root,a.id));}return json(res,404,{error:'Rota inexistente'});}
+const files={'/':'index.html','/app.js':'app.js','/style.css':'style.css'};if(req.method!=='GET'||!files[u.pathname])return json(res,404,{error:'Não encontrado'});const p=path.join(pub,files[u.pathname]);res.writeHead(200,{'Content-Type':mime[path.extname(p)]});res.end(fs.readFileSync(p));}catch(e){json(res,400,{error:e.message});}});
+server.listen(port,'127.0.0.1',()=>{console.log(`http://127.0.0.1:${server.address().port}/#${token}`);});

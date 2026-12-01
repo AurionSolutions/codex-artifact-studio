@@ -1,0 +1,20 @@
+{
+  "name": "artifact-studio-local",
+  "interface": {
+    "displayName": "Artifact Studio Local"
+  },
+  "plugins": [
+    {
+      "name": "artifact-studio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artifact-studio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "artifact-studio",
+  "version": "0.1.0",
+  "description": "Canvas visual local para projetos reais, revis\u00f5es e edi\u00e7\u00e3o de c\u00f3digo.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true
+    }
+  }
+}
