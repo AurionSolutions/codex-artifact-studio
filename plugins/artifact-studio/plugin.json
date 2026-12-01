@@ -1,11 +1,27 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "artifact-studio",
-  "version": "0.1.0",
-  "description": "Canvas visual local para projetos reais, revis\u00f5es e edi\u00e7\u00e3o de c\u00f3digo.",
+  "version": "0.2.0",
+  "description": "Canvas visual local para projetos reais, revisões e edição de código.",
   "extensions": {
     "com.openai": {
-      "requires_local_executor": true
+      "requires_local_executor": true,
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "Artifact Studio",
+        "shortDescription": "Canvas de projetos web reais",
+        "longDescription": "Editor visual local, descoberta de rotas e revisão do código real.",
+        "developerName": "AurionSolutions",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Abra o Artifact Studio do projeto atual no navegador integrado do Codex, reutilizando a instância existente."
+        ]
+      }
     }
-  }
+  },
+  "repository": "https://github.com/AurionSolutions/codex-artifact-studio"
 }

@@ -1,0 +1,2 @@
+import path from 'node:path';import {launch,openBrowser} from './launch.mjs';
+try{const args=process.argv.slice(2);const i=args.indexOf('--project');const root=path.resolve(i>=0?args[i+1]:process.cwd());const result=await launch(root);console.log(result.url);if(args.includes('--external-browser')&&!args.includes('--no-browser'))openBrowser(result.url);}catch(e){console.error(e.message);process.exitCode=1;}
