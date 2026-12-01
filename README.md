@@ -1,4 +1,4 @@
-# Artifact Studio para Codex — v0.2.0
+# Artifact Studio para Codex — v0.3.0
 
 Canvas local de projetos web, inspirado no fluxo de navegação das referências do Claude Design: páginas, telas reais, revisão e editor de arquivos. O projeto real (ou worktree) é a fonte de verdade. O Studio não usa APIs de IA para suas operações locais.
 
@@ -8,7 +8,7 @@ Requisitos: Node.js 20+, Codex desktop atualizado e execução local. Nenhuma de
 
 1. No Codex, abra Plugins → Adicionar marketplace, e use `https://github.com/AurionSolutions/codex-artifact-studio`. Deixe os caminhos esparsos vazios. Após publicar esta versão no repositório, atualize o marketplace e o plugin.
 2. Alternativamente, na raiz deste pacote: `codex plugin marketplace add .`. Instale Artifact Studio no marketplace.
-3. Autorize os hooks do plugin apenas se desejar inicialização local automática. Eles detectam projetos web e preparam o servidor; não executam npm, não alteram o código e não abrem Chrome/Edge automaticamente. Se estiver usando a versão anterior, encerre o servidor antigo antes de abrir esta versão.
+3. Autorize os hooks do plugin apenas se desejar inicialização local automática. Eles detectam projetos web e preparam o servidor; não executam npm, não alteram o código e não abrem Chrome/Edge automaticamente. Se estiver usando a versão anterior, encerre o servidor antigo e a aba antiga antes de abrir esta versão. O registro de execução agora é `runtime-v030.json`, para impedir reaproveitar por engano um processo 0.2.0. Os dados de páginas, telas e comentários permanecem no mesmo diretório de metadados.
 
 ### Uso preferencial no navegador interno do Codex
 
@@ -22,7 +22,29 @@ Abertura manual, sem agente (a partir do pacote):
 node plugins/artifact-studio/server/launcher.mjs --project /caminho/para/projeto
 ```
 
-O comando imprime a URL e reutiliza a instância existente. Para abertura no navegador padrão do sistema, use explicitamente `--external-browser`. O hook também aceita a variável `ARTIFACT_STUDIO_EXTERNAL_BROWSER=1` para optar por abertura externa automática (não recomendada para quem usa o navegador interno). Se o sandbox bloquear processos de fundo, rode o comando no terminal local. Para fechar, encerre o processo correspondente pelo gerenciador de tarefas; o PID consta no arquivo `.codex-artifacts/runtime-v020.json`. Não remova metadados de um Studio em execução.
+O comando imprime a URL e reutiliza a instância existente. Para abertura no navegador padrão do sistema, use explicitamente `--external-browser`. O hook também aceita a variável `ARTIFACT_STUDIO_EXTERNAL_BROWSER=1` para optar por abertura externa automática (não recomendada para quem usa o navegador interno). Se o sandbox bloquear processos de fundo, rode o comando no terminal local. Para fechar, encerre o processo correspondente pelo gerenciador de tarefas; o PID consta no arquivo `.codex-artifacts/runtime-v030.json`. Não remova metadados de um Studio em execução.
+
+## Novidades 0.3.0 — Canvas e revisão
+
+O canvas usa uma câmera virtual sem barras de rolagem próprias. O zoom acompanha o cursor do mouse e as coordenadas são interpoladas; os títulos, botões e marcadores permanecem legíveis independentemente da escala. Os ícones são SVG vetoriais e o explorador de código conserva pastas expansíveis. Em painéis muito estreitos, o explorador e a revisão aparecem como painéis sobrepostos. A página selecionada conserva a posição da câmera durante a sessão.
+
+| Ação | Controle |
+|---|---|
+| Zoom no ponto sob o cursor | Roda do mouse; +/− |
+| Mover canvas | Arrastar fundo vazio, H, Espaço + arrastar ou botão central |
+| Deslocar horizontalmente | Shift + roda do mouse |
+| Selecionar tela sem reiniciar preview | V e clique |
+| Aproximar tela suavemente | Duplo clique no frame ou selecionar a tela no explorador |
+| Interagir com formulário, links e scroll da aplicação | Botão Reproduzir no cabeçalho do frame; sair pelo mesmo botão ou V fora do iframe |
+| Enquadrar o conjunto de telas | 0 ou ícone Enquadrar |
+| Comentário visual | C ou ícone de comentário, clique no ponto da tela |
+| Editar texto e CSS mapeados | Inspecionar e clicar no elemento (bridge 0.3) |
+
+Os frames são preservados durante zoom, deslocamento e seleção; páginas visitadas conservam até 12 frames inativos em memória. Isso não impede o carregamento normal de rotas pela aplicação em modo Reproduzir: transições internas da aplicação dependem do seu próprio código. As teclas no iframe interativo pertencem à aplicação; para controlar o canvas, use o toolbar externo. Em modo Selecionar, a camada de interação deixa a roda do mouse e o arraste livres para controlar o canvas.
+
+O balão de comentário guarda coordenadas proporcionais à tela. O marcador permanece associado à tela ao mover e dar zoom, mas não acompanha automaticamente um elemento que muda de posição após uma alteração de layout. Sem bridge é possível comentar qualquer ponto; com bridge atualizada, o balão pode incluir o seletor lógico e arquivo de origem e oferecer edição literal/CSS validada. A caixa "Copiar pedido ao Codex" coloca o pedido no clipboard: cole-o na conversa ativa. O MCP também disponibiliza os comentários pendentes. Não há API de envio automático ao chat nesta versão. Para atualizar uma bridge já instalada, substitua o arquivo do projeto pela nova `public/bridge.js` mantendo a origem correta do servidor. Nenhuma alteração acontece sem ação explícita.
+
+Para evitar o erro de apontar uma tela para a porta do próprio Studio, o servidor recusa a URL tanto em `localhost` quanto em `127.0.0.1` e a interface sinaliza telas antigas com esse problema. Use a porta real do frontend (por exemplo, 3002), nunca a porta do Studio.
 
 ## Interface e uso
 
