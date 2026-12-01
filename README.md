@@ -1,115 +1,86 @@
-# Artifact Studio para Codex — v0.3.0
+# Artifact Studio 0.4.0 — Codex
 
-Canvas local de projetos web, inspirado no fluxo de navegação das referências do Claude Design: páginas, telas reais, revisão e editor de arquivos. O projeto real (ou worktree) é a fonte de verdade. O Studio não usa APIs de IA para suas operações locais.
+Canvas local para revisar aplicações web reais, com ferramentas MCP, comentários ancorados, edição de arquivos e organização automática de rotas. O Studio é uma ferramenta do projeto, não uma cópia da aplicação. A execução normal não requer dependências npm nem API de IA.
 
-## Instalação ou atualização
+## Atualizar uma instalação existente (Windows)
 
-Requisitos: Node.js 20+, Codex desktop atualizado e execução local. Nenhuma dependência npm obrigatória.
+1. Faça commit ou stash de alterações locais no repositório **do plugin** (não no projeto Gemini). A atualização não deve substituir mudanças feitas no GitHub.
+2. Aplique `Artifact-Studio-v0.4.0.patch` na raiz da cópia Git da versão 0.3.0:
 
-1. No Codex, abra Plugins → Adicionar marketplace, e use `https://github.com/AurionSolutions/codex-artifact-studio`. Deixe os caminhos esparsos vazios. Após publicar esta versão no repositório, atualize o marketplace e o plugin.
-2. Alternativamente, na raiz deste pacote: `codex plugin marketplace add .`. Instale Artifact Studio no marketplace.
-3. Autorize os hooks do plugin apenas se desejar inicialização local automática. Eles detectam projetos web e preparam o servidor; não executam npm, não alteram o código e não abrem Chrome/Edge automaticamente. Se estiver usando a versão anterior, encerre o servidor antigo e a aba antiga antes de abrir esta versão. O registro de execução agora é `runtime-v030.json`, para impedir reaproveitar por engano um processo 0.2.0. Os dados de páginas, telas e comentários permanecem no mesmo diretório de metadados.
-
-### Uso preferencial no navegador interno do Codex
-
-Na conversa do projeto, peça: **Abra o Artifact Studio deste projeto no navegador integrado do Codex. Reutilize a aba e o servidor existentes.** Se necessário, mencione `@Browser`. O agente deve chamar `open_studio` uma única vez, com a pasta absoluta da sessão e, se já conhecida, a URL do frontend. Não precisa pesquisar logs nem mapear manualmente as rotas. A URL privada contém um token após `#`; não publique nem compartilhe esse endereço.
-
-A interface do Studio continua sendo servida localmente em `127.0.0.1`; o navegador integrado do Codex pode renderizá-la como uma aba junto à conversa, quando o host disponibilizar Browser e permitir acesso local. Se não oferecer essa ferramenta, o agente fornece a URL privada para abertura manual. Não há API pública confirmada para criar uma categoria própria na barra lateral do Codex ou para forçar abertura automática de abas por hook. Não há integração MCP Apps visual nativa nesta versão. A navegação interna ainda precisa ser testada no Codex do usuário.
-
-Abertura manual, sem agente (a partir do pacote):
-
-```sh
-node plugins/artifact-studio/server/launcher.mjs --project /caminho/para/projeto
+```powershell
+# ajuste o caminho para onde o patch foi baixado
+$patch = "$HOME\Downloads\Artifact-Studio-v0.4.0.patch"
+git apply --check $patch
+if ($LASTEXITCODE -eq 0) { git apply $patch }
+git status
 ```
 
-O comando imprime a URL e reutiliza a instância existente. Para abertura no navegador padrão do sistema, use explicitamente `--external-browser`. O hook também aceita a variável `ARTIFACT_STUDIO_EXTERNAL_BROWSER=1` para optar por abertura externa automática (não recomendada para quem usa o navegador interno). Se o sandbox bloquear processos de fundo, rode o comando no terminal local. Para fechar, encerre o processo correspondente pelo gerenciador de tarefas; o PID consta no arquivo `.codex-artifacts/runtime-v030.json`. Não remova metadados de um Studio em execução.
+Se `git apply --check` falhar, não prossiga à força: compare as alterações ou use o ZIP para revisar os arquivos. Preserve a pasta `.git` e os metadados `.codex-artifacts` do projeto em que trabalha. Não faça commit de tokens/runtime.
 
-## Novidades 0.3.0 — Canvas e revisão
-
-O canvas usa uma câmera virtual sem barras de rolagem próprias. O zoom acompanha o cursor do mouse e as coordenadas são interpoladas; os títulos, botões e marcadores permanecem legíveis independentemente da escala. Os ícones são SVG vetoriais e o explorador de código conserva pastas expansíveis. Em painéis muito estreitos, o explorador e a revisão aparecem como painéis sobrepostos. A página selecionada conserva a posição da câmera durante a sessão.
-
-| Ação | Controle |
-|---|---|
-| Zoom no ponto sob o cursor | Roda do mouse; +/− |
-| Mover canvas | Arrastar fundo vazio, H, Espaço + arrastar ou botão central |
-| Deslocar horizontalmente | Shift + roda do mouse |
-| Selecionar tela sem reiniciar preview | V e clique |
-| Aproximar tela suavemente | Duplo clique no frame ou selecionar a tela no explorador |
-| Interagir com formulário, links e scroll da aplicação | Botão Reproduzir no cabeçalho do frame; sair pelo mesmo botão ou V fora do iframe |
-| Enquadrar o conjunto de telas | 0 ou ícone Enquadrar |
-| Comentário visual | C ou ícone de comentário, clique no ponto da tela |
-| Editar texto e CSS mapeados | Inspecionar e clicar no elemento (bridge 0.3) |
-
-Os frames são preservados durante zoom, deslocamento e seleção; páginas visitadas conservam até 12 frames inativos em memória. Isso não impede o carregamento normal de rotas pela aplicação em modo Reproduzir: transições internas da aplicação dependem do seu próprio código. As teclas no iframe interativo pertencem à aplicação; para controlar o canvas, use o toolbar externo. Em modo Selecionar, a camada de interação deixa a roda do mouse e o arraste livres para controlar o canvas.
-
-O balão de comentário guarda coordenadas proporcionais à tela. O marcador permanece associado à tela ao mover e dar zoom, mas não acompanha automaticamente um elemento que muda de posição após uma alteração de layout. Sem bridge é possível comentar qualquer ponto; com bridge atualizada, o balão pode incluir o seletor lógico e arquivo de origem e oferecer edição literal/CSS validada. A caixa "Copiar pedido ao Codex" coloca o pedido no clipboard: cole-o na conversa ativa. O MCP também disponibiliza os comentários pendentes. Não há API de envio automático ao chat nesta versão. Para atualizar uma bridge já instalada, substitua o arquivo do projeto pela nova `public/bridge.js` mantendo a origem correta do servidor. Nenhuma alteração acontece sem ação explícita.
-
-Para evitar o erro de apontar uma tela para a porta do próprio Studio, o servidor recusa a URL tanto em `localhost` quanto em `127.0.0.1` e a interface sinaliza telas antigas com esse problema. Use a porta real do frontend (por exemplo, 3002), nunca a porta do Studio.
-
-## Interface e uso
-
-- **Canvas**: seletor de páginas no topo, controles compactos, pan/zoom, telas arrastáveis, reprodução e atualização manual. Iframes existentes são preservados durante zoom e sincronização; prévias fora da área visível carregam sob demanda. Consultas periódicas são reduzidas quando a aba está oculta. A quantidade de aplicações efetivamente abertas ainda afeta CPU/memória.
-- **Arquivos**: explorador hierárquico com pesquisa, pastas expansíveis, abas de código, números de linha e Ctrl/Cmd+S. O editor de texto não é o motor Monaco/VS Code e não inclui IntelliSense, terminal ou edição multi-cursor.
-- **Rotas**: descoberta local limitada de Next, SvelteKit, Nuxt, HTML e padrões convencionais de SPA; rotas dinâmicas ou geradas em runtime podem precisar de cadastro manual. Para frameworks com servidor dev, informe a URL local correta no menu de importação uma vez. O Studio não adivinha portas nem inicia scripts sem autorização. HTML estático pode ser servido automaticamente em uma origem separada. Novas rotas são adicionadas periodicamente quando uma origem conhecida está salva. Remoções manuais podem reaparecer se ainda forem detectadas.
-- **Site online**: adicione explicitamente uma URL HTTPS pública. É somente visualização e fica isolada do editor/bridge. Sites que impedem iframe podem precisar ser abertos diretamente em outra aba. Não edita o código remoto sem o repositório local correspondente.
-- **Review**: adicione comentários ligados a uma tela e, se disponível, ao elemento selecionado. O Codex lê comentários pelo MCP, ou use Copiar pedido para enviar na conversa. Não envia mensagens automaticamente ao chat.
-- **Histórico**: backups e verificação de hash antes de editar/restaurar arquivos reais. O histórico cobre mudanças feitas pelo Studio, não edições externas. Use Git para histórico completo.
-
-## Segurança e limites
-
-O token autentica a API em loopback; não exponha o Studio à rede. Os dados locais ficam em `.codex-artifacts/`; inclua essa pasta no `.gitignore` de cada projeto. O editor restringe caminhos, links simbólicos, extensões e tamanho de arquivo. Não é um isolamento multiusuário ou detector completo de segredos. O MCP usa as permissões do processo e o diretório explicitamente escolhido. O plugin não lê o histórico da conversa e não controla a janela nativa. A abertura automática do servidor exige hook autorizado e só se aplica a projetos web detectáveis; a abertura da aba interna depende do Codex. O plugin não modifica CSP de produção nem instala dependências do projeto. Mantenha Git e backups independentes.
-
-## Inspeção e edição visual opt-in
-
-O Studio não injeta código em aplicações arbitrárias. Para selecionar elementos na tela e alterar texto ou CSS, integre uma pequena ponte apenas no ambiente de desenvolvimento:
-
-1. Copie `plugins/artifact-studio/public/bridge.js` para a pasta pública do seu projeto (ou importe o script em um ponto de entrada exclusivamente de desenvolvimento).
-2. Configure a origem exata do Studio, usando sua porta real. O exemplo usa 4174:
-
-```html
-<script>window.ARTIFACT_STUDIO_ORIGIN = 'http://127.0.0.1:4174';</script>
-<script src="/bridge.js"></script>
+```powershell
+git add README.md TESTES.txt plugins/artifact-studio
+git commit -m "feat: Artifact Studio 0.4.0"
+git push origin main
 ```
 
-3. Marque elementos com o arquivo de origem e um ID estável. Exemplo HTML:
+Atualize o marketplace instalado no Codex pela interface de Plugins (ou por `codex plugin marketplace upgrade`, se disponível na sua versão). Reinicie o Codex e feche a aba antiga do Studio. Se o Studio antigo foi iniciado em um terminal, encerre **esse terminal** com Ctrl+C. A versão 0.4.0 usa `runtime-v040.json` e não reutiliza servidores de versões anteriores. O título do novo editor mostra **Artifact Studio 0.4**; se não mostrar, você ainda está usando a instalação antiga. Não mate todos os processos Node, pois isso interromperia também o frontend e o backend.
 
-```html
-<h1 data-artifact-id="dashboard-title"
-    data-artifact-source="src/index.html"
-    data-artifact-style="src/visual.css">Meu painel</h1>
-```
+## Primeira abertura
 
-Em JSX os atributos `data-*` são iguais; indique, por exemplo, `src/pages/Dashboard.tsx`. Crie e importe `src/visual.css` depois dos estilos base. Para projetos com CSP estrita configure a origem por um script local externo, não relaxe CSP globalmente.
+Instale o marketplace a partir de `https://github.com/AurionSolutions/codex-artifact-studio`. Caminhos esparsos: vazio. Requer Node.js 20 ou superior (22 recomendado). Abra a conversa do projeto e peça somente:
 
-4. Ative **Inspecionar** no canvas, clique no elemento e escolha **Editar texto no arquivo** ou **Editar estilo no CSS**. Texto só é substituído se ocorrer literalmente uma única vez no arquivo; expressões, traduções e valores computados devem ser alterados no editor ou pelo Codex. Não é um parser de JSX. CSS insere uma regra marcada, com seletor `[data-artifact-id="..."]`, em uma folha real existente. A cascata pode exigir ajuste de especificidade. Use IDs únicos e simples.
+> Abra o Artifact Studio 0.4 do projeto atual no navegador integrado. Reutilize a instância. Use a URL do frontend já conhecida e não analise nem altere o projeto.
 
-Propriedades visuais disponíveis: color, background-color, font-size, font-weight, padding, margin, gap, border-radius, width, height, text-align, display, justify-content, align-items. O editor valida os caracteres e a lista de propriedades, não toda a semântica CSS. Não inclui drag-and-drop de componentes internos ou edição estrutural de JSX.
+O hook SessionStart opcional prepara o Studio automaticamente, após aprovação no Codex. A Skill instrui a não investigar o projeto para abrir. A aba integrada depende dos controles disponíveis no host; não há API pública confirmada para registrar categoria nativa na barra lateral do Codex, remover a barra de endereço do navegador embutido ou enviar uma mensagem para a conversa ativa. O Studio não modifica o aplicativo Codex, não injeta código nele e não abre Chrome/Edge automaticamente.
 
-## Teste imediato sem Codex
+## Seu projeto Gemini: diagnóstico de preview
 
-No diretório extraído, abra dois terminais:
+A URL do frontend é distinta da URL do Studio. No caso informado, `http://localhost:3002/` é o frontend e `G:\Gemini Sistema` é o projeto que contém `frontend` e `backend`. Não use a porta aleatória exibida no endereço do Studio para as páginas do canvas.
 
-Terminal 1:
-```sh
-node demo/serve.mjs
-```
+1. Em PowerShell, confira se o frontend responde: `Test-NetConnection 127.0.0.1 -Port 3002` e `Invoke-WebRequest http://localhost:3002/ -UseBasicParsing`.
+2. Se não responder, inicie o servidor de desenvolvimento existente conforme as instruções **do Gemini**. O Studio não inicia scripts desconhecidos nem altera a configuração automaticamente.
+3. No Studio, clique no indicador de conexão ou em **+ → Configuração de preview**. Informe `http://localhost:3002/` e a pasta `frontend` (ou `.` se abriu diretamente dentro do frontend). Confirme e reutilize o servidor.
+4. O proxy local é padrão, em origem separada. Ele verifica a resposta do servidor pelo Node e encaminha requests HTTP para um destino local fixo. Também tenta `localhost` e `127.0.0.1` na mesma porta. Não altera arquivos nem remove autenticação. Se a aplicação restringir a incorporação, o Studio mostra diagnóstico em vez de uma tela cinza.
+5. **Somente para seu frontend local de desenvolvimento**, se o diagnóstico apontar `X-Frame-Options` ou `frame-ancestors`, autorize a opção de incorporação do proxy. Ela remove apenas essas restrições das respostas servidas pelo proxy; não modifica o servidor original ou o CSP restante. Nunca use isso para contornar restrições de sites externos. A autenticação continua necessária; o proxy não compartilha automaticamente uma sessão já aberta em outra origem.
+6. Se a aplicação depender de URLs absolutas, cookies com domínio específico, WebSocket/HMR ou validação de origem, o proxy pode não funcionar integralmente. Desative-o para testar preview direto ou abra a rota original pelo botão da tela. O proxy não implementa upgrade WebSocket nesta versão. O Codex pode ter políticas próprias de localhost/iframe que nem o proxy consegue resolver.
 
-Terminal 2:
-```sh
-node demo/seed.mjs
+A captura estática é opcional: na pasta `plugins/artifact-studio`, execute `npm install --no-save playwright` e `npx playwright install chromium` (somente se desejar). Use o ícone de câmera no cabeçalho da tela. Captura local, sem importar cookies de sessão, não interativa, mantida na memória da aba. Não captura sites online por meio do proxy. Um site externo continua sujeito às regras de incorporação do próprio site.
+
+## Canvas e navegação
+
+- Roda do mouse ou Ctrl+roda: zoom centrado no cursor (8–200%). Shift+roda desloca horizontalmente.
+- Botão central pressionado + arrastar, Espaço+arrastar ou ferramenta Mão (H): pan. Em modo seleção, arraste área vazia para navegar; os iframes ficam protegidos por uma camada de seleção. Em modo Reproduzir, o iframe recebe os gestos do navegador e a página; saia desse modo para usar os gestos do canvas sobre ela.
+- V: seleção; H: mão; C: comentário; 0: enquadrar. Duplo clique no cabeçalho ou na superfície em seleção enquadra a tela. Esc retorna à seleção.
+- Arraste o cabeçalho de uma tela. Bordas e centros próximos encaixam com linhas magnéticas (7 px na entrada, 15 px na saída, em pixels da tela). Alt desativa temporariamente o snap. O posicionamento é persistente.
+- O fundo usa pontos discretos, sem barras de rolagem no canvas. Os painéis podem rolar independentemente; ficam recolhidos por padrão. A interface tem ícones SVG com traço de 2 px e tipografia maior. Os cabeçalhos e controles não são escalados junto com a aplicação.
+- O menu de páginas organiza a navegação. Importações grandes (>12 rotas) em um projeto novo são agrupadas por módulo. Para projetos já existentes, use **+ → Organizar rotas por módulo** (com confirmação; reorganiza posições, preserva IDs e comentários). Rotas estáticas são detectadas localmente; rotas dinâmicas exigem parâmetros reais. Não inventamos dados de login.
+
+## Comentários e edição
+
+Escolha C e clique no ponto da tela. O pin aparece imediatamente e o balão abre; escreva e salve. A opção **Copiar pedido ao Codex** é desmarcada por padrão; se marcada, copie a solicitação para colar no chat. O MCP fornece `list_comments` e `resolve_comment`. Não há envio automático à conversa. Use o pin para reabrir, copiar ou resolver o comentário. A posição é normalizada em relação à tela. Com bridge configurada, o modo Inspecionar identifica elementos com metadados explícitos e pode editar texto/CSS compatíveis (com hash e backup). Não há mapeamento universal DOM→código.
+
+O modo Código abre o explorador hierárquico. Selecione um arquivo real: há abas, números de linha, destaque de sintaxe básico local e Ctrl+S. É um editor leve, não o Monaco/VS Code completo; não oferece IntelliSense, refatoração automática ou análise semântica. O modo visual permanece separado. Arquivos acima de 200 KB usam texto simples para evitar processamento excessivo.
+
+## Teste independente
+
+No PowerShell, entre no repositório do plugin antes de executar os comandos:
+
+```powershell
+cd "$HOME\codex-artifact-studio"
 node plugins/artifact-studio/server/studio.mjs --project demo --port 4174
 ```
 
-Abra a URL com o token impressa no segundo terminal. Há duas telas demonstrativas inspiradas nas imagens: Painel e Review. Ative Inspecionar, clique no título Painel acadêmico, altere texto ou cor e confira o arquivo `demo/index.html` ou `demo/visual.css`. Os dados e telas são fictícios; não são arquivos do seu projeto original.
+O demo HTML novo é servido automaticamente em uma origem local separada. Abra a URL completa gerada (inclui token). Se tiver executado `demo/seed.mjs` em versões anteriores, os frames salvos podem apontar à porta 4173; nesse caso inicie `node demo/serve.mjs` em outro terminal ou use Configuração de preview. Para a primeira validação com um projeto real, pode usar `node plugins/artifact-studio/server/launcher.mjs --project "G:\Gemini Sistema"` e configurar `http://localhost:3002/` na interface.
 
-Testes automatizados:
-```sh
+## Testes e limites
+
+```powershell
 cd plugins/artifact-studio
 npm test
 ```
 
-## Validação desta versão
+29 testes automatizados aprovados no Node 22.16.0, incluindo testes HTTP do proxy, preservação de autorização e CSP, detecção de recusa de conexão, migração de porta, agrupamento de módulos, snap com histerese e as funções anteriores. Consulte `TESTES.txt`. O teste de navegador foi tentado com Chromium e Playwright, mas recebeu `net::ERR_BLOCKED_BY_ADMINISTRATOR` para localhost; **a interface e os gestos ainda não foram verificados ponta a ponta no Codex desktop**. A versão 0.4 não é uma integração nativa oficial e não garante compatibilidade de preview com todas as aplicações. Não foi publicada no GitHub a partir deste ambiente.
 
-Consulte `TESTES.txt` para o resultado dos testes Node. Os testes cobrem persistência, proteção de arquivos, HTTP autenticado, MCP, descoberta, preview estático, reutilização de instância, hook, árvore de arquivos e sincronização de rotas. O código do cliente passa por verificação de sintaxe. Teste visual de ponta a ponta no Chromium e instalação/Browser no Codex desktop não foram validados neste ambiente. Não foram medidos ganhos de RAM, CPU ou tempo de abertura.
+Checklist manual: verificar versão 0.4, conexão do frontend, abrir uma rota, Ctrl+roda, botão central, alinhamento e soltura magnética, pin/editar/resolver comentário, troca de módulo, seleção e salvamento de arquivo, retorno ao canvas e reabertura da instância. Se houver falha, registrar URL do frontend (sem token), texto do diagnóstico e versão do Codex.
 
-Documentação oficial: https://developers.openai.com/plugins/build/plugins ; https://developers.openai.com/plugins/build/chatgpt-ui ; https://developers.openai.com/plugins/build/extensions ; https://developers.openai.com/training/walkthroughs/using-your-computer-and-browser
+Documentação oficial: https://developers.openai.com/plugins/build/app-quickstart e https://developers.openai.com/plugins/build/extensions.

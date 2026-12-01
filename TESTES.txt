@@ -1,150 +1,190 @@
-Artifact Studio 0.3.0 — testes
 
-
-> artifact-studio@0.3.0 test
-> node --test server/test.mjs server/upgrade.test.mjs server/canvas.test.mjs
+> artifact-studio@0.4.0 test
+> node --test server/test.mjs server/*.test.mjs
 
 TAP version 13
 # Subtest: zoom preserva ponto sob cursor e respeita limites
 ok 1 - zoom preserva ponto sob cursor e respeita limites
   ---
-  duration_ms: 1.061298
+  duration_ms: 1.365146
   type: 'test'
   ...
 # Subtest: enquadramento centraliza telas inclusive coordenadas negativas
 ok 2 - enquadramento centraliza telas inclusive coordenadas negativas
   ---
-  duration_ms: 1.010362
+  duration_ms: 1.179053
   type: 'test'
   ...
 # Subtest: posições de comentários normalizadas sobrevivem ao reload
 ok 3 - posições de comentários normalizadas sobrevivem ao reload
   ---
-  duration_ms: 5.892844
+  duration_ms: 9.979538
   type: 'test'
   ...
 # Subtest: servidor entrega módulos de câmera e ícones e recusa auto-iframe via localhost
 ok 4 - servidor entrega módulos de câmera e ícones e recusa auto-iframe via localhost
   ---
-  duration_ms: 132.142666
+  duration_ms: 180.677414
   type: 'test'
   ...
 # Subtest: edita arquivo real, recusa hash antigo e restaura backup
 ok 5 - edita arquivo real, recusa hash antigo e restaura backup
   ---
-  duration_ms: 8.816848
+  duration_ms: 16.31914
   type: 'test'
   ...
 # Subtest: estilo visual persiste e substitui regra própria
 ok 6 - estilo visual persiste e substitui regra própria
   ---
-  duration_ms: 3.781575
+  duration_ms: 6.703709
   type: 'test'
   ...
 # Subtest: canvas e comentários persistem, resolução e movimentação
 ok 7 - canvas e comentários persistem, resolução e movimentação
   ---
-  duration_ms: 3.7381
+  duration_ms: 8.849754
   type: 'test'
   ...
 # Subtest: bloqueia caminhos fora da raiz, ocultos e symlinks
 ok 8 - bloqueia caminhos fora da raiz, ocultos e symlinks
   ---
-  duration_ms: 1.784187
+  duration_ms: 2.61997
   type: 'test'
   ...
 # Subtest: API local autentica e altera arquivo do workspace
 ok 9 - API local autentica e altera arquivo do workspace
   ---
-  duration_ms: 188.076727
+  duration_ms: 250.803107
   type: 'test'
   ...
 # Subtest: MCP stdio negocia protocolo, lista ferramentas e lê projeto
 ok 10 - MCP stdio negocia protocolo, lista ferramentas e lê projeto
   ---
-  duration_ms: 40.501537
+  duration_ms: 126.621092
   type: 'test'
   ...
 # Subtest: Next monorepo detecta frontend e rotas estáticas sem executar scripts
 ok 11 - Next monorepo detecta frontend e rotas estáticas sem executar scripts
   ---
-  duration_ms: 6.045656
+  duration_ms: 10.903852
   type: 'test'
   ...
 # Subtest: HTML estático e cache com atualização explícita
 ok 12 - HTML estático e cache com atualização explícita
   ---
-  duration_ms: 1.655012
+  duration_ms: 3.10534
   type: 'test'
   ...
 # Subtest: importação persistente, idempotente e sem alterar código
 ok 13 - importação persistente, idempotente e sem alterar código
   ---
-  duration_ms: 3.208112
+  duration_ms: 5.91763
   type: 'test'
   ...
 # Subtest: URL externa somente explícita e HTTPS, não substitui preview local
 ok 14 - URL externa somente explícita e HTTPS, não substitui preview local
   ---
-  duration_ms: 1.396052
+  duration_ms: 2.831546
   type: 'test'
   ...
 # Subtest: reutiliza servidor por workspace e isola projetos
 ok 15 - reutiliza servidor por workspace e isola projetos
   ---
-  duration_ms: 263.824102
+  duration_ms: 366.299909
   type: 'test'
   ...
 # Subtest: hook ignora projeto não-web e não escreve metadados
 ok 16 - hook ignora projeto não-web e não escreve metadados
   ---
-  duration_ms: 38.548015
+  duration_ms: 85.351412
   type: 'test'
   ...
 # Subtest: HTML único sem index é descoberto e servido em origem separada
 ok 17 - HTML único sem index é descoberto e servido em origem separada
   ---
-  duration_ms: 68.930263
+  duration_ms: 146.073675
   type: 'test'
   ...
 # Subtest: hook inicia novo projeto web sem depender do agente
 ok 18 - hook inicia novo projeto web sem depender do agente
   ---
-  duration_ms: 146.376469
+  duration_ms: 176.114761
   type: 'test'
   ...
 # Subtest: explorador hierárquico: pastas primeiro, filtros e ancestrais
 ok 19 - explorador hierárquico: pastas primeiro, filtros e ancestrais
   ---
-  duration_ms: 11.745168
+  duration_ms: 11.595483
   type: 'test'
   ...
 # Subtest: descoberta SPA convencional sem executar projeto nem inventar rotas dinâmicas
 ok 20 - descoberta SPA convencional sem executar projeto nem inventar rotas dinâmicas
   ---
-  duration_ms: 2.353194
+  duration_ms: 3.46748
   type: 'test'
   ...
 # Subtest: sincronização automática reutiliza frontend conhecido e serve módulo do explorador
 ok 21 - sincronização automática reutiliza frontend conhecido e serve módulo do explorador
   ---
-  duration_ms: 80.943937
+  duration_ms: 109.738891
   type: 'test'
   ...
 # Subtest: launcher padrão prepara servidor sem abrir navegador externo
 ok 22 - launcher padrão prepara servidor sem abrir navegador externo
   ---
-  duration_ms: 214.27335
+  duration_ms: 239.480262
   type: 'test'
   ...
-1..22
-# tests 22
+# Subtest: proxy preserva CSP, autenticação e redirecionamento local por padrão
+ok 23 - proxy preserva CSP, autenticação e redirecionamento local por padrão
+  ---
+  duration_ms: 47.549455
+  type: 'test'
+  ...
+# Subtest: proxy explicitamente autorizado remove só restrições de frame, recusa origens e destinos arbitrários
+ok 24 - proxy explicitamente autorizado remove só restrições de frame, recusa origens e destinos arbitrários
+  ---
+  duration_ms: 18.315282
+  type: 'test'
+  ...
+# Subtest: diagnóstico distingue servidor em execução de conexão recusada
+ok 25 - diagnóstico distingue servidor em execução de conexão recusada
+  ---
+  duration_ms: 12.961442
+  type: 'test'
+  ...
+# Subtest: snap alinha bordas e centros com tolerância em pixels e mantém ímã até ultrapassar soltura
+ok 26 - snap alinha bordas e centros com tolerância em pixels e mantém ímã até ultrapassar soltura
+  ---
+  duration_ms: 0.689989
+  type: 'test'
+  ...
+# Subtest: mudança de porta mantém ID, posição e comentários de telas importadas
+ok 27 - mudança de porta mantém ID, posição e comentários de telas importadas
+  ---
+  duration_ms: 4.838572
+  type: 'test'
+  ...
+# Subtest: Studio expõe diagnóstico autenticado e origem de proxy distinta
+ok 28 - Studio expõe diagnóstico autenticado e origem de proxy distinta
+  ---
+  duration_ms: 184.000007
+  type: 'test'
+  ...
+# Subtest: agrupa rotas numerosas por módulo mantendo comentários e sem duplicar
+ok 29 - agrupa rotas numerosas por módulo mantendo comentários e sem duplicar
+  ---
+  duration_ms: 4.017692
+  type: 'test'
+  ...
+1..29
+# tests 29
 # suites 0
-# pass 22
+# pass 29
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 908.176874
+# duration_ms 1278.5565
 
-Validação visual: tentativa Playwright/Chromium bloqueada pela política do ambiente (ERR_BLOCKED_BY_ADMINISTRATOR ao navegar para o loopback). O navegador nativo do Codex não foi testado.
+Teste visual: Chromium/Playwright bloqueou localhost por política do ambiente (net::ERR_BLOCKED_BY_ADMINISTRATOR). Não validado no Codex desktop.
