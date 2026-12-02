@@ -1,4 +1,4 @@
-# Artifact Studio 0.4.0 — Codex
+# Artifact Studio 0.5.0 — Codex
 
 Canvas local para revisar aplicações web reais, com ferramentas MCP, comentários ancorados, edição de arquivos e organização automática de rotas. O Studio é uma ferramenta do projeto, não uma cópia da aplicação. A execução normal não requer dependências npm nem API de IA.
 
@@ -23,13 +23,13 @@ git commit -m "feat: Artifact Studio 0.4.0"
 git push origin main
 ```
 
-Atualize o marketplace instalado no Codex pela interface de Plugins (ou por `codex plugin marketplace upgrade`, se disponível na sua versão). Reinicie o Codex e feche a aba antiga do Studio. Se o Studio antigo foi iniciado em um terminal, encerre **esse terminal** com Ctrl+C. A versão 0.4.0 usa `runtime-v040.json` e não reutiliza servidores de versões anteriores. O título do novo editor mostra **Artifact Studio 0.4**; se não mostrar, você ainda está usando a instalação antiga. Não mate todos os processos Node, pois isso interromperia também o frontend e o backend.
+Atualize o marketplace instalado no Codex pela interface de Plugins (ou por `codex plugin marketplace upgrade`, se disponível na sua versão). Reinicie o Codex e feche a aba antiga do Studio. Se o Studio antigo foi iniciado em um terminal, encerre **esse terminal** com Ctrl+C. A versão 0.5.0 usa `runtime-v050.json` e não reutiliza servidores de versões anteriores. O título do novo editor mostra **Artifact Studio 0.5**; se não mostrar, você ainda está usando a instalação antiga. Não mate todos os processos Node, pois isso interromperia também o frontend e o backend.
 
 ## Primeira abertura
 
 Instale o marketplace a partir de `https://github.com/AurionSolutions/codex-artifact-studio`. Caminhos esparsos: vazio. Requer Node.js 20 ou superior (22 recomendado). Abra a conversa do projeto e peça somente:
 
-> Abra o Artifact Studio 0.4 do projeto atual no navegador integrado. Reutilize a instância. Use a URL do frontend já conhecida e não analise nem altere o projeto.
+> Abra o Artifact Studio 0.5 do projeto atual no navegador integrado. Reutilize a instância. Use a URL do frontend já conhecida e não analise nem altere o projeto.
 
 O hook SessionStart opcional prepara o Studio automaticamente, após aprovação no Codex. A Skill instrui a não investigar o projeto para abrir. A aba integrada depende dos controles disponíveis no host; não há API pública confirmada para registrar categoria nativa na barra lateral do Codex, remover a barra de endereço do navegador embutido ou enviar uma mensagem para a conversa ativa. O Studio não modifica o aplicativo Codex, não injeta código nele e não abre Chrome/Edge automaticamente.
 
@@ -47,6 +47,13 @@ A URL do frontend é distinta da URL do Studio. No caso informado, `http://local
 A captura estática é opcional: na pasta `plugins/artifact-studio`, execute `npm install --no-save playwright` e `npx playwright install chromium` (somente se desejar). Use o ícone de câmera no cabeçalho da tela. Captura local, sem importar cookies de sessão, não interativa, mantida na memória da aba. Não captura sites online por meio do proxy. Um site externo continua sujeito às regras de incorporação do próprio site.
 
 ## Canvas e navegação
+
+- O seletor superior agrupa todas as telas pelas páginas/módulos do canvas. Somente a tela selecionada é montada; trocar a seleção desmonta o iframe anterior para evitar que projetos com muitas rotas consumam memória e CPU em segundo plano.
+- O seletor de autenticação associa um perfil nomeado à tela atual. O Studio persiste somente o nome, o prefixo (`Bearer`, por exemplo) e a associação da tela. O token fica apenas na memória do processo local e precisa ser recadastrado após reiniciar o Studio.
+- Cada perfil autenticado usa um proxy de loopback próprio. Isso isola cookies entre usuários e injeta o cabeçalho `Authorization` somente no frontend local fixo configurado para o projeto. Tokens não são colocados em URLs, no estado do canvas, no repositório ou na resposta da API.
+- A configuração pertence à raiz do projeto e fica em `.codex-artifacts/state.json`; por isso, outro chat que abrir a mesma pasta reutiliza telas, grupos, preview, perfis e associações. Outra pasta recebe um estado independente.
+- **+ → Exportar configuração** baixa um arquivo `*.artifact-studio.json`. **Importar configuração** mescla esse arquivo de forma idempotente em outro projeto. O arquivo contém telas, agrupamentos, preview e metadados dos perfis, mas nunca contém os tokens; as credenciais precisam ser digitadas novamente na sessão de destino.
+- O botão **Tela cheia** solicita ao navegador integrado a Fullscreen API. O navegador exige um clique do usuário e pode exibir seu próprio aviso; o Studio não consegue conceder a si mesmo permissão permanente nem remover por código a barra externa do Codex.
 
 - Roda do mouse ou Ctrl+roda: zoom centrado no cursor (8–200%). Shift+roda desloca horizontalmente.
 - Botão central pressionado + arrastar, Espaço+arrastar ou ferramenta Mão (H): pan. Em modo seleção, arraste área vazia para navegar; os iframes ficam protegidos por uma camada de seleção. Em modo Reproduzir, o iframe recebe os gestos do navegador e a página; saia desse modo para usar os gestos do canvas sobre ela.
@@ -79,8 +86,8 @@ cd plugins/artifact-studio
 npm test
 ```
 
-29 testes automatizados aprovados no Node 22.16.0, incluindo testes HTTP do proxy, preservação de autorização e CSP, detecção de recusa de conexão, migração de porta, agrupamento de módulos, snap com histerese e as funções anteriores. Consulte `TESTES.txt`. O teste de navegador foi tentado com Chromium e Playwright, mas recebeu `net::ERR_BLOCKED_BY_ADMINISTRATOR` para localhost; **a interface e os gestos ainda não foram verificados ponta a ponta no Codex desktop**. A versão 0.4 não é uma integração nativa oficial e não garante compatibilidade de preview com todas as aplicações. Não foi publicada no GitHub a partir deste ambiente.
+Os 23 testes direcionados da versão 0.5 passaram no Node, com um teste específico de launcher Linux ignorado no Windows. Eles cobrem proxy, autenticação, persistência por pasta, importação idempotente sem segredos, navegação com um único iframe, agrupamento de módulos e as funções anteriores. A interface 0.5 também foi aberta no navegador integrado do Codex e manteve exatamente um iframe ao trocar de tela. Consulte `TESTES.txt`. A integração continua sujeita aos controles do host e não garante preview de toda aplicação externa.
 
-Checklist manual: verificar versão 0.4, conexão do frontend, abrir uma rota, Ctrl+roda, botão central, alinhamento e soltura magnética, pin/editar/resolver comentário, troca de módulo, seleção e salvamento de arquivo, retorno ao canvas e reabertura da instância. Se houver falha, registrar URL do frontend (sem token), texto do diagnóstico e versão do Codex.
+Checklist manual: verificar versão 0.5, conexão do frontend, troca de rota mantendo um único preview, agrupamento do seletor, perfil por tela, exportação/importação sem credenciais, tela cheia, Ctrl+roda, botão central, pin/editar/resolver comentário, seleção e salvamento de arquivo, retorno ao canvas e reabertura da instância. Se houver falha, registrar URL do frontend (sem token), texto do diagnóstico e versão do Codex.
 
 Documentação oficial: https://developers.openai.com/plugins/build/app-quickstart e https://developers.openai.com/plugins/build/extensions.

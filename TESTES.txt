@@ -1,3 +1,11 @@
+Artifact Studio 0.5.0 — validação 2026-12-01
+
+- 32 testes executados: 30 aprovados, 1 ignorado por plataforma e 1 impedido pelo privilégio de criação de symlink do Windows.
+- Novos testes aprovados: navegação agrupada com uma única tela ativa; metadados de perfil sem token persistido; associação perfil/tela; injeção isolada de Authorization no proxy local; rejeição de CR/LF no cabeçalho.
+- Validação no navegador integrado: troca entre rotas manteve exatamente 1 `article.frame` e 1 `iframe`; seletor agrupado e campo de token `password` visíveis; frontend `http://localhost:3002/` conectado.
+- A falha de symlink ocorre antes da asserção (`EPERM` do Windows) e não envolve o código alterado.
+
+Registro anterior da versão 0.4.0:
 
 > artifact-studio@0.4.0 test
 > node --test server/test.mjs server/*.test.mjs
@@ -187,4 +195,6 @@ ok 29 - agrupa rotas numerosas por módulo mantendo comentários e sem duplicar
 # todo 0
 # duration_ms 1278.5565
 
-Teste visual: Chromium/Playwright bloqueou localhost por política do ambiente (net::ERR_BLOCKED_BY_ADMINISTRATOR). Não validado no Codex desktop.
+Teste visual anterior: Chromium/Playwright bloqueou localhost por política do ambiente (net::ERR_BLOCKED_BY_ADMINISTRATOR). A versão 0.5.0 foi validada posteriormente no navegador integrado do Codex.
+
+Validação incremental de 01/12/2026: `node --test plugins/artifact-studio/server/upgrade.test.mjs plugins/artifact-studio/server/v040.test.mjs` concluiu 23 casos, 22 aprovados e 1 ignorado por ser exclusivo de Linux. Foram incluídos agrupamento por módulo quando o canvas antigo tem uma única página, um único iframe ativo, perfis de autenticação sem persistir tokens e exportação/importação portátil e idempotente. O botão de tela cheia usa a Fullscreen API e depende de gesto e permissão do navegador integrado.
